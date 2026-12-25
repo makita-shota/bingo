@@ -1,0 +1,315 @@
+:root {
+  --bg-deep: #080d1e;
+  --bg-stage: radial-gradient(circle at 50% 0%, #1f2b66 0%, #0e1535 55%, #070b1a 100%);
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-hover: rgba(255, 255, 255, 0.14);
+  --surface-card: rgba(15, 23, 48, 0.78);
+  --border: rgba(255, 255, 255, 0.16);
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+
+  /* B-I-N-G-O Ball Palette */
+  --col-b: #f43f5e;
+  --col-b-dark: #be123c;
+  --col-i: #3b82f6;
+  --col-i-dark: #1d4ed8;
+  --col-n: #10b981;
+  --col-n-dark: #047857;
+  --col-g: #f59e0b;
+  --col-g-dark: #b45309;
+  --col-o: #a855f7;
+  --col-o-dark: #7e22ce;
+
+  --gold: #fbbf24;
+  --gold-deep: #d97706;
+  --emerald: #10b981;
+  --emerald-dark: #047857;
+  --danger: #ef4444;
+  --radius: 18px;
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-deep);
+  background-image: var(--bg-stage);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  border: none;
+  color: inherit;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Status Pill & Connection Dot */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.pill--alive {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+
+.pill--reach {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(244, 63, 94, 0.6);
+  color: #fda4af;
+}
+
+.pill--gold {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+.pill--info {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.55);
+  color: #93c5fd;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
+  flex-shrink: 0;
+}
+
+.dot--offline {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+/* Generic Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.4);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #818cf8, #6366f1);
+}
+
+.btn--gold {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #1e1b4b;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 28px rgba(251, 191, 36, 0.45);
+}
+
+.btn--gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fcd34d, #f59e0b);
+}
+
+.btn--emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+}
+
+.btn--emerald:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34d399, #10b981);
+}
+
+.btn--danger {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.35);
+}
+
+.btn--sm {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  border-radius: 10px;
+}
+
+.btn--lg {
+  padding: 1rem 1.4rem;
+  font-size: 1.12rem;
+  border-radius: 14px;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+/* Ball Color Helpers */
+.ball-B {
+  background: linear-gradient(145deg, #fb7185, var(--col-b) 50%, var(--col-b-dark));
+  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.45);
+}
+.ball-I {
+  background: linear-gradient(145deg, #60a5fa, var(--col-i) 50%, var(--col-i-dark));
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
+}
+.ball-N {
+  background: linear-gradient(145deg, #34d399, var(--col-n) 50%, var(--col-n-dark));
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+}
+.ball-G {
+  background: linear-gradient(145deg, #fcd34d, var(--col-g) 50%, var(--col-g-dark));
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+}
+.ball-O {
+  background: linear-gradient(145deg, #c084fc, var(--col-o) 50%, var(--col-o-dark));
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  top: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(-12px);
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  padding: 0.75rem 1.35rem;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-lg);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: 92vw;
+  text-align: center;
+}
+
+.toast--show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast--error {
+  border-color: rgba(244, 63, 94, 0.7);
+  background: rgba(127, 29, 29, 0.94);
+}
+
+/* Confetti Canvas */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Animations */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  70% {
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(251, 191, 36, 0);
+  }
+}
+
+.anim-pop {
+  animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-fade-up {
+  animation: fadeUp 0.35s ease both;
+}

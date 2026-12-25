@@ -1,0 +1,7 @@
+{
+  "eventTitle": "同窓会 ビンゴ大会",
+  "targetWinners": 5,
+  "allowLateJoin": true,
+  "defaultAutoMark": true,
+  "spinDurationMs": 1200
+}

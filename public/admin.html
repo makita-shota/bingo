@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>管理者画面（投影用） | ビンゴ大会</title>
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body>
+    <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
+    <div id="toast" class="toast"></div>
+
+    <!-- Login Overlay -->
+    <div id="loginScreen" class="login-screen">
+      <div class="login-card anim-fade-up">
+        <div class="login-logo">
+          <span class="login-logo__ball ball-B">B</span>
+          <span class="login-logo__ball ball-I">I</span>
+          <span class="login-logo__ball ball-N">N</span>
+          <span class="login-logo__ball ball-G">G</span>
+          <span class="login-logo__ball ball-O">O</span>
+        </div>
+        <h1 class="login-title">管理者ログイン</h1>
+        <p class="login-sub">大型ディスプレイ投影・ビンゴ進行用画面</p>
+        <form id="loginForm" class="login-form">
+          <input
+            id="passwordInput"
+            class="admin-input"
+            type="password"
+            placeholder="管理者パスワード"
+            autocomplete="current-password"
+            required
+          />
+          <button type="submit" class="btn btn--primary btn--lg">ログイン</button>
+        </form>
+        <p id="loginError" class="login-error hidden"></p>
+      </div>
+    </div>
+
+    <!-- Main Unified Projection & Control Shell -->
+    <div id="appShell" class="admin-shell hidden">
+      <!-- Top Header Strip -->
+      <header class="stage-header">
+        <div class="stage-header__left">
+          <span id="connDot" class="dot"></span>
+          <h1 id="stageTitle" class="stage-title">同窓会 ビンゴ大会</h1>
+        </div>
+        <div class="stage-header__right">
+          <span id="headerGamePill" class="pill hidden">第 2 ゲーム</span>
+          <span id="headerDrawnPill" class="pill pill--info hidden">抽選 0 / 75</span>
+          <span id="headerPlayersPill" class="pill pill--alive">参加者 0人</span>
+          <span id="headerReachPill" class="pill pill--reach hidden">🔥 リーチ 0人</span>
+          <span id="headerBingoPill" class="pill pill--gold hidden">🏆 ビンゴ 0 / 5人</span>
+        </div>
+      </header>
+
+      <!-- Main Stage Area -->
+      <main class="stage-main">
+        <!-- 1. Lobby Stage -->
+        <section id="stageLobby" class="stage-panel stage-lobby hidden">
+          <div class="lobby-qr-box anim-fade-up">
+            <div class="lobby-qr-card">
+              <img id="lobbyQrImg" class="lobby-qr-img" src="/api/qr" alt="参加用QRコード" />
+            </div>
+            <div class="lobby-qr-caption">📱 スマホでQRを読み取って参加！</div>
+            <div id="lobbyJoinUrl" class="lobby-join-url"></div>
+          </div>
+
+          <div class="lobby-roster anim-fade-up">
+            <div class="lobby-roster__header">
+              <span class="lobby-roster__label">エントリー済み参加者</span>
+              <div class="lobby-roster__count">
+                <span id="lobbyTotalCount">0</span><small>人</small>
+              </div>
+            </div>
+            <div id="lobbyPlayersGrid" class="player-chips"></div>
+            <p id="lobbyEmptyHint" class="lobby-empty-hint">
+              QRコードを読み取ると、参加者のニックネームがここに表示されます
+            </p>
+          </div>
+        </section>
+
+        <!-- 2. Playing Stage -->
+        <section id="stagePlaying" class="stage-panel stage-playing hidden">
+          <!-- Left: Giant Bingo Ball & Recent Draws -->
+          <div class="play-left">
+            <div class="ball-stage-card">
+              <div id="drawIndexLabel" class="ball-stage__index">抽選待機中</div>
+              <div id="heroBall" class="hero-ball hero-ball--idle">
+                <span id="heroBallLetter" class="hero-ball__letter">BINGO</span>
+                <span id="heroBallNumber" class="hero-ball__number">?</span>
+              </div>
+              <div id="ballHitSummary" class="ball-hit-summary">
+                スペースキーまたは下のボタンで抽選！
+              </div>
+              <div id="newBingoBanner" class="new-bingo-banner hidden"></div>
+            </div>
+
+            <div class="recent-panel">
+              <div class="recent-panel__label">直近の抽選</div>
+              <div id="stageRecentBalls" class="stage-recent-balls"></div>
+            </div>
+          </div>
+
+          <!-- Right: 1-75 Master Board + Live Winners & Reach -->
+          <div class="play-right">
+            <div class="master-board-card">
+              <div id="masterBoard" class="master-board"></div>
+            </div>
+
+            <div class="live-status-grid">
+              <div class="status-card status-card--winners">
+                <div class="status-card__head">
+                  <span class="status-card__title">🏆 ビンゴ達成者</span>
+                  <span id="winnersTargetBadge" class="pill pill--gold">0 / 5 人</span>
+                </div>
+                <div id="stageWinnersList" class="winners-list"></div>
+                <p id="stageWinnersEmpty" class="status-card__empty">
+                  ビンゴが出ると順位付きでここに表示されます
+                </p>
+              </div>
+
+              <div class="status-card status-card--reach">
+                <div class="status-card__head">
+                  <span class="status-card__title">🔥 リーチ中</span>
+                  <span id="reachCountBadge" class="pill pill--reach">0 人</span>
+                </div>
+                <div id="stageReachList" class="player-chips player-chips--compact"></div>
+                <p id="stageReachEmpty" class="status-card__empty">リーチ者はまだいません</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Finished (Congrats) Stage -->
+        <section id="stageFinished" class="stage-panel stage-finished hidden">
+          <div class="congrats-stage anim-pop">
+            <div class="congrats-stage__trophy">🏆</div>
+            <div id="congratsStageKicker" class="congrats-stage__kicker">CONGRATULATIONS!</div>
+            <h2 id="congratsStageTitle" class="congrats-stage__title">ビンゴ達成おめでとうございます！！</h2>
+            <div id="congratsStageWinners" class="congrats-stage__winners"></div>
+            <div id="congratsStageSummary" class="congrats-stage__summary"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Discreet Bottom Control Dock -->
+      <footer class="control-dock">
+        <div class="control-dock__group control-dock__group--left">
+          <button id="openSettingsModalBtn" type="button" class="btn btn--sm">⚙️ 設定</button>
+          <button id="openQrModalBtn" type="button" class="btn btn--sm">📱 QR</button>
+          <button id="soundToggleBtn" type="button" class="btn btn--sm">🔊 音ON</button>
+          <button id="undoBtn" type="button" class="btn btn--sm hidden">↩ 1球戻す</button>
+          <button id="openResetModalBtn" type="button" class="btn btn--sm">🔄 リセット</button>
+        </div>
+
+        <div class="control-dock__group control-dock__group--center">
+          <button id="primaryActionBtn" type="button" class="btn btn--primary dock-primary-btn">
+            🎱 ビンゴを開始する ▶
+          </button>
+        </div>
+
+        <div class="control-dock__group control-dock__group--right">
+          <a id="openHistoryLink" href="/admin/history" class="btn btn--sm">📊 履歴</a>
+          <button id="finishEarlyBtn" type="button" class="btn btn--gold btn--sm hidden">
+            🏆 結果発表へ
+          </button>
+          <button id="fullscreenBtn" type="button" class="btn btn--sm">⛶ 全画面</button>
+          <button id="logoutBtn" type="button" class="btn btn--sm">ログアウト</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Modal: Settings & Manual Draw -->
+    <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal__backdrop" data-close="settingsModal"></div>
+      <div class="modal__panel">
+        <div class="modal__header">
+          <h2 class="modal__title">⚙️ イベント設定・手動抽選</h2>
+          <button type="button" class="btn btn--sm" data-close="settingsModal">✕ 閉じる</button>
+        </div>
+        <div class="modal__body settings-body">
+          <div id="storageBadge" class="storage-badge">保存先を確認中…</div>
+
+          <form id="settingsForm" class="settings-form">
+            <label class="field">
+              <span class="field__label">イベントタイトル</span>
+              <input id="settingTitle" type="text" class="admin-input" maxlength="60" required />
+            </label>
+
+            <div class="settings-row-2">
+              <label class="field">
+                <span class="field__label">目標ビンゴ人数（景品数）</span>
+                <input id="settingTargetWinners" type="number" min="1" max="100" class="admin-input" required />
+              </label>
+
+              <label class="field">
+                <span class="field__label">ルーレット演出スピード</span>
+                <select id="settingSpinDuration" class="admin-input">
+                  <option value="1200">通常（1.2秒・おすすめ）</option>
+                  <option value="500">高速（0.5秒）</option>
+                  <option value="0">即時（演出なし）</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="check-field">
+              <input id="settingAllowLateJoin" type="checkbox" />
+              <span>ゲーム開始後の途中参加を許可する</span>
+            </label>
+
+            <label class="check-field">
+              <input id="settingDefaultAutoMark" type="checkbox" />
+              <span>参加者スマホの「自動穴あけ」を初期ONにする</span>
+            </label>
+
+            <button type="submit" class="btn btn--primary">設定を保存する</button>
+          </form>
+
+          <hr class="modal-divider" />
+
+          <div class="manual-draw-box">
+            <div class="field__label">🎯 番号指定で抽選（テスト・特別演出用）</div>
+            <div class="url-row">
+              <input
+                id="manualNumberInput"
+                type="number"
+                min="1"
+                max="75"
+                placeholder="1〜75"
+                class="admin-input"
+              />
+              <button id="manualDrawBtn" type="button" class="btn btn--gold btn--sm">
+                この数字を出す
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: QR Code & URL Settings -->
+    <div id="qrModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal__backdrop" data-close="qrModal"></div>
+      <div class="modal__panel modal__panel--sm">
+        <div class="modal__header">
+          <h2 class="modal__title">📱 参加用QRコード</h2>
+          <button type="button" class="btn btn--sm" data-close="qrModal">✕ 閉じる</button>
+        </div>
+        <div class="modal__body qr-modal-body">
+          <div class="lobby-qr-card lobby-qr-card--modal">
+            <img id="modalQrImg" class="lobby-qr-img" src="/api/qr" alt="参加用QRコード" />
+          </div>
+          <label class="field">
+            <span class="field__label">配布URL（通常はそのままでOK／必要なら変更可）</span>
+            <div class="url-row">
+              <input id="customJoinUrlInput" type="url" class="admin-input" />
+              <button id="applyJoinUrlBtn" type="button" class="btn btn--primary btn--sm">反映</button>
+              <button id="copyJoinUrlBtn" type="button" class="btn btn--sm">コピー</button>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Reset / Next Game -->
+    <div id="resetModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal__backdrop" data-close="resetModal"></div>
+      <div class="modal__panel modal__panel--sm">
+        <div class="modal__header">
+          <h2 class="modal__title">🔄 次のゲーム・リセット</h2>
+          <button type="button" class="btn btn--sm" data-close="resetModal">✕ 閉じる</button>
+        </div>
+        <div class="modal__body reset-modal-body">
+          <p class="reset-desc">操作を選んでください</p>
+          <button id="nextGameBtn" type="button" class="btn btn--emerald reset-choice">
+            <span class="reset-choice__title">▶ 次のゲームへ（新カードを配布）</span>
+            <span class="reset-choice__sub">参加者はそのまま・全員に新しいカードを配ってロビーへ</span>
+          </button>
+          <button id="resetKeepPlayersBtn" type="button" class="btn btn--primary reset-choice">
+            <span class="reset-choice__title">🔄 参加者を残して第1ゲームからやり直す</span>
+            <span class="reset-choice__sub">参加者はそのまま・抽選をリセットして新しいカードで開始</span>
+          </button>
+          <button id="resetClearPlayersBtn" type="button" class="btn btn--danger reset-choice">
+            <span class="reset-choice__title">🗑 参加者も全員クリアして完全リセット</span>
+            <span class="reset-choice__sub">参加者・カード・抽選をすべて消去して最初から</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/admin.js"></script>
+  </body>
+</html>

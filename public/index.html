@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>同窓会 ビンゴ大会</title>
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="stylesheet" href="/player.css" />
+  </head>
+  <body>
+    <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
+    <div id="toast" class="toast"></div>
+
+    <div class="player-shell">
+      <header class="player-header">
+        <div class="player-header__left">
+          <span id="connDot" class="dot"></span>
+          <span id="eventTitle" class="player-title">同窓会 ビンゴ大会</span>
+        </div>
+        <div id="myBadge" class="pill hidden"></div>
+      </header>
+
+      <main class="player-main">
+        <!-- 1. Join Screen -->
+        <section id="viewJoin" class="card view anim-fade-up">
+          <div class="bingo-logo" aria-hidden="true">
+            <span class="bingo-logo__ball ball-B">B</span>
+            <span class="bingo-logo__ball ball-I">I</span>
+            <span class="bingo-logo__ball ball-N">N</span>
+            <span class="bingo-logo__ball ball-G">G</span>
+            <span class="bingo-logo__ball ball-O">O</span>
+          </div>
+          <h1 class="join-heading">ビンゴに参加しよう！</h1>
+          <p class="join-sub">ニックネームを入力すると、あなた専用のビンゴカードが自動で配られます</p>
+          <form id="joinForm" class="join-form">
+            <input
+              id="nameInput"
+              class="text-input"
+              type="text"
+              maxlength="20"
+              placeholder="例：たろう / 3年B組 鈴木"
+              autocomplete="nickname"
+              required
+            />
+            <button type="submit" class="btn btn--primary btn--block btn--lg">
+              カードをもらって参加する
+            </button>
+          </form>
+        </section>
+
+        <!-- 2. Lobby Screen -->
+        <section id="viewLobby" class="view view--stack hidden anim-fade-up">
+          <div class="card lobby-hero">
+            <div class="status-emoji">🎟️</div>
+            <h2 id="lobbyWelcome" class="view-heading">エントリー完了！</h2>
+            <p class="view-sub">カードが届きました！会場の大型ディスプレイで開始をお待ちください。</p>
+
+            <div class="lobby-counter">
+              <span class="lobby-counter__label">現在の参加者</span>
+              <span id="lobbyCount" class="lobby-counter__num">0</span>
+              <span class="lobby-counter__unit">人</span>
+            </div>
+
+            <div class="lobby-actions">
+              <button id="editNameBtn" type="button" class="btn btn--sm">
+                ニックネームを変更する
+              </button>
+            </div>
+          </div>
+
+          <div class="card card--tight">
+            <div class="card-section-head">
+              <span class="card-section-title">あなたのビンゴカード（開始前プレビュー）</span>
+            </div>
+            <div id="lobbyCardGrid" class="bingo-card-grid bingo-card-grid--preview"></div>
+          </div>
+        </section>
+
+        <!-- 3. Playing Screen -->
+        <section id="viewPlaying" class="view view--stack hidden">
+          <!-- Latest Ball Strip -->
+          <div class="card latest-bar">
+            <div class="latest-bar__main">
+              <div id="latestBall" class="latest-ball latest-ball--empty">
+                <span class="latest-ball__letter">-</span>
+                <span class="latest-ball__num">待機中</span>
+              </div>
+              <div class="latest-bar__info">
+                <div class="latest-bar__meta">
+                  <span id="drawCountPill" class="pill pill--info">抽選 0 / 75</span>
+                  <span id="hitTag" class="hit-tag hidden">🎯 HIT!</span>
+                </div>
+                <div id="recentBalls" class="recent-balls"></div>
+              </div>
+            </div>
+            <button id="openDrawnModalBtn" type="button" class="btn btn--sm latest-bar__list-btn">
+              出た数字一覧
+            </button>
+          </div>
+
+          <!-- Status Banner (Bingo / Reach / Progress) -->
+          <div id="statusBanner" class="status-banner status-banner--playing">
+            <div id="statusBannerTitle" class="status-banner__title">抽選スタート！</div>
+            <div id="statusBannerSub" class="status-banner__sub">開いたマス 1 / 25</div>
+          </div>
+
+          <!-- 5x5 Interactive Bingo Card -->
+          <div class="card card--tight">
+            <div id="playCardGrid" class="bingo-card-grid"></div>
+
+            <div class="card-controls">
+              <label class="toggle-row">
+                <input id="autoMarkToggle" type="checkbox" checked />
+                <span class="toggle-row__label">出た数字を自動で開ける</span>
+              </label>
+              <button id="markAllBtn" type="button" class="btn btn--sm btn--gold hidden">
+                出た数字をまとめて開く
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Finished Screen -->
+        <section id="viewFinished" class="view view--stack hidden anim-pop">
+          <div class="card view--congrats">
+            <div class="congrats-trophy">🏆</div>
+            <div id="congratsKicker" class="congrats-kicker">CONGRATULATIONS!</div>
+            <h2 id="congratsHeadline" class="congrats-headline">ビンゴ大会終了！</h2>
+            <div id="congratsWinners" class="congrats-winners"></div>
+            <p id="congratsSub" class="view-sub"></p>
+          </div>
+
+          <div class="card card--tight">
+            <div class="card-section-head">
+              <span class="card-section-title">あなたの最終カード</span>
+              <span id="finishedCardSummary" class="pill"></span>
+            </div>
+            <div id="finishedCardGrid" class="bingo-card-grid bingo-card-grid--preview"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal: Drawn Numbers 1-75 -->
+    <div id="drawnModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal__backdrop" data-close="drawnModal"></div>
+      <div class="modal__panel">
+        <div class="modal__header">
+          <h2 class="modal__title">🎱 出た数字一覧（<span id="modalDrawnCount">0</span> / 75）</h2>
+          <button type="button" class="btn btn--sm" data-close="drawnModal">✕ 閉じる</button>
+        </div>
+        <div class="modal__body">
+          <div id="modalBoard" class="mini-master-board"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/player.js"></script>
+  </body>
+</html>

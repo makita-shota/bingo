@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>履歴管理 | ビンゴ大会</title>
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="stylesheet" href="/history.css" />
+  </head>
+  <body>
+    <div id="toast" class="toast"></div>
+
+    <!-- Login Overlay -->
+    <div id="loginScreen" class="login-screen">
+      <div class="login-card anim-fade-up">
+        <h1 class="login-title">📊 履歴管理ログイン</h1>
+        <p class="login-sub">管理者パスワードを入力してください</p>
+        <form id="loginForm" class="login-form">
+          <input
+            id="passwordInput"
+            class="admin-input"
+            type="password"
+            placeholder="管理者パスワード"
+            autocomplete="current-password"
+            required
+          />
+          <button type="submit" class="btn btn--primary btn--lg">ログイン</button>
+        </form>
+        <p id="loginError" class="login-error hidden"></p>
+      </div>
+    </div>
+
+    <!-- History Shell -->
+    <div id="historyShell" class="history-shell hidden">
+      <header class="history-header">
+        <div class="history-header__left">
+          <a href="/admin" class="btn btn--sm">← 進行画面へ</a>
+          <h1 class="history-title">📊 ゲーム履歴管理</h1>
+        </div>
+        <div class="history-header__right">
+          <span id="storagePill" class="pill">保存先確認中</span>
+          <a href="/api/admin/export.csv" class="btn btn--emerald btn--sm">📥 現在の結果をCSV出力</a>
+          <button id="clearHistoryBtn" type="button" class="btn btn--danger btn--sm">
+            🗑 履歴を全消去
+          </button>
+        </div>
+      </header>
+
+      <main class="history-main">
+        <div id="historyEmpty" class="empty-card hidden">
+          まだ保存されたゲーム履歴がありません。<br />
+          進行画面で「🏆 結果発表へ」を押してゲームを終了すると、ここに自動保存されます。
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </main>
+    </div>
+
+    <script type="module" src="/history.js"></script>
+  </body>
+</html>
