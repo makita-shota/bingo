@@ -65,10 +65,8 @@ function formatDate(iso) {
 
 async function loadHistory() {
   const res = await apiFetch('/api/admin/history');
-  el.storagePill.textContent =
-    res.storageMode === 'upstash' ? '☁️ Upstash Redis' : '💾 ローカルファイル';
-  el.storagePill.className =
-    res.storageMode === 'upstash' ? 'pill pill--alive' : 'pill';
+  el.storagePill.textContent = '⚡ サーバーメモリ保持';
+  el.storagePill.className = 'pill pill--alive';
 
   const items = [...(res.history || [])].reverse();
   el.historyEmpty.classList.toggle('hidden', items.length > 0);

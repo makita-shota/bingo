@@ -500,13 +500,7 @@ async function start() {
     console.log(`  Participant URL : http://localhost:${PORT}/`);
     console.log(`  Admin Display   : http://localhost:${PORT}/admin`);
     console.log(`  History Page    : http://localhost:${PORT}/admin/history`);
-    console.log(
-      `  Storage Mode    : ${
-        bingoStore.mode === 'upstash'
-          ? `Upstash Redis (key: ${bingoStore.upstashSettingsKey}, loaded from ${initial.source})`
-          : `Local file (${bingoStore.settingsFilePath})`
-      }`
-    );
+    console.log(`  Storage Mode    : In-memory (DB-less, seed: ${bingoStore.settingsFilePath})`);
     console.log(`  History Loaded  : ${savedHistory.length} game(s)`);
     if (!process.env.ADMIN_PASSWORD) {
       console.log(

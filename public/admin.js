@@ -610,13 +610,8 @@ el.openSettingsModalBtn.addEventListener('click', async () => {
     el.settingAllowLateJoin.checked = s.allowLateJoin !== false;
     el.settingDefaultAutoMark.checked = s.defaultAutoMark !== false;
 
-    if (res.storageMode === 'upstash') {
-      el.storageBadge.textContent = '☁️ Upstash Redis に永続保存（再起動後も保持）';
-      el.storageBadge.className = 'storage-badge storage-badge--upstash';
-    } else {
-      el.storageBadge.textContent = '💾 ローカルファイル（data/settings.json）に保存';
-      el.storageBadge.className = 'storage-badge';
-    }
+    el.storageBadge.textContent = '⚡ DB不要・インメモリ動作（設定変更は即時反映／結果はCSV出力可）';
+    el.storageBadge.className = 'storage-badge storage-badge--upstash';
   } catch (err) {
     showToast(err.message, true);
   }
